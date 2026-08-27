@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NeuralInsight - Dashboard</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        brand: { 50: '#eff6ff', 100: '#dbeafe', 500: '#3b82f6', 600: '#2563eb', 900: '#1e3a8a' },
+                    }
+                }
+            }
+        }
+    </script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/static/css/main.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.js"></script>
+</head>
+<body class="bg-slate-50 dark:bg-slate-900 text-slate-900 dark:text-slate-100 font-sans antialiased h-screen overflow-hidden flex transition-colors duration-300">
+
+    <!-- Sidebar -->
+    <aside class="w-64 flex-shrink-0 glass-nav border-r border-slate-200 dark:border-slate-800 flex flex-col h-full z-20">
+        <div class="h-16 flex items-center px-6 border-b border-slate-200 dark:border-slate-800">
+            <div class="flex items-center gap-2">
+                <div class="w-8 h-8 rounded-lg bg-gradient-to-br from-blue-500 to-indigo-600 flex items-center justify-center text-white font-bold text-xl">N</div>
+                <span class="font-bold text-lg tracking-tight truncate">NeuralInsight</span>
+            </div>
+        </div>
+        
+        <div class="p-4 border-b border-slate-200 dark:border-slate-800">
+            <div class="text-xs font-semibold text-slate-500 uppercase tracking-wider mb-2">Active Dataset</div>
+            <div class="flex items-center gap-2">
+                <i class="fas fa-file-csv text-brand-500"></i>
+                <span id="sidebar-filename" class="text-sm font-medium truncate">Loading...</span>
+            </div>
+            <div id="sidebar-template-badge" class="mt-2 text-xs inline-flex items-center gap-1 bg-slate-100 dark:bg-slate-800 px-2 py-1 rounded-md text-slate-600 dark:text-slate-300">
+                <i class="fas fa-layer-group"></i> <span>Analyzing...</span>
+            </div>
+        </div>
+
+        <nav class="flex-1 overflow-y-auto py-4 px-3 space-y-1" id="sidebar-nav">
+            <button class="w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition active" data-tab="overview">
+                <i class="fas fa-chart-line w-5 text-center"></i> Overview
+            </button>
+            <button class="w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition" data-tab="insights">
+                <i class="fas fa-lightbulb w-5 text-center"></i> Executive Insights
+            </button>
+            <button class="w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition" data-tab="data-table">
+                <i class="fas fa-table w-5 text-center"></i> Data Explorer
+            </button>
+            <button class="w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition" data-tab="ask-ai">
+                <i class="fas fa-robot w-5 text-center"></i> AI Concierge
+            </button>
+        </nav>
+
+        <div class="p-4 border-t border-slate-200 dark:border-slate-800">
+            <div class="mb-4">
+                <div class="flex justify-between text-xs mb-1">
+                    <span class="text-slate-500">Data Quality</span>
+                    <span id="dq-score-text" class="font-bold">0%</span>
+                </div>
+                <div class="w-full bg-slate-200 dark:bg-slate-700 rounded-full h-1.5">
+                    <div id="dq-bar-fill" class="bg-gradient-to-r from-emerald-400 to-emerald-600 h-1.5 rounded-full transition-all duration-1000" style="width: 0%"></div>
+                </div>
+            </div>
+            
+            <button onclick="downloadReport()" class="w-full flex items-center justify-center gap-2 bg-slate-900 dark:bg-white text-white dark:text-slate-900 px-4 py-2 rounded-lg text-sm font-medium hover:bg-slate-800 dark:hover:bg-slate-100 transition shadow-sm">
+                <i class="fas fa-file-pdf"></i> Export PDF Report
+            </button>
+            
+            <button onclick="downloadData('csv')" class="w-full mt-2 flex items-center justify-center gap-2 bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 px-4 py-2 rounded-lg text-sm font-medium hover:bg-slate-200 dark:hover:bg-slate-700 transition">
+                <i class="fas fa-download"></i> Export Filtered CSV
+            </button>
+        </div>
+    </aside>
+
+    <!-- Main Content Area -->
+    <main class="flex-1 flex flex-col h-full overflow-hidden relative">
+        
+        <!-- Headerbar -->
+        <header class="h-16 flex items-center justify-between px-8 bg-white/80 dark:bg-slate-900/80 backdrop-blur-md border-b border-slate-200 dark:border-slate-800 z-10">
+            <h1 id="dashboard-title" class="text-xl font-bold tracking-tight">Intelligence Overview</h1>
+            <div class="flex items-center gap-4">
+                <button onclick="toggleTheme()" class="text-slate-500 hover:text-slate-700 dark:text-slate-400 dark:hover:text-slate-200 transition">
+                    <i class="fas fa-moon dark:hidden text-lg"></i>
+                    <i class="fas fa-sun hidden dark:block text-lg"></i>
+                </button>
+                <div class="h-8 w-8 rounded-full bg-brand-100 dark:bg-brand-900/50 flex items-center justify-center text-brand-600 dark:text-brand-400">
+                    <i class="fas fa-user text-sm"></i>
+                </div>
+            </div>
+        </header>
+
+        <!-- Filters Bar (Sticky) -->
+        <div class="bg-slate-50/90 dark:bg-slate-900/90 backdrop-blur-md border-b border-slate-200 dark:border-slate-800 px-8 py-3 z-10 flex items-center justify-between gap-4 overflow-x-auto hide-scrollbar" id="filters-bar">
+            <div class="flex items-center gap-3 text-sm flex-1" id="filters-container">
+                <span class="text-slate-500 font-medium whitespace-nowrap"><i class="fas fa-filter mr-1"></i> Filters:</span>
+                <!-- Selects injected here -->
+            </div>
+            <button onclick="clearAllFilters()" class="text-xs font-medium text-brand-600 dark:text-brand-400 whitespace-nowrap hover:underline">Reset All</button>
+        </div>
+
+        <!-- Scrollable Content Tabs -->
+        <div class="flex-1 overflow-y-auto p-8 relative">
+            
+            <!-- Loader Overlay -->
+            <div id="loader-overlay" class="absolute inset-0 bg-slate-50/80 dark:bg-slate-900/80 backdrop-blur-sm z-50 flex flex-col items-center justify-center">
+                <div class="w-12 h-12 border-4 border-slate-200 dark:border-slate-700 border-t-brand-500 rounded-full animate-spin mb-4"></div>
+                <p class="text-slate-600 dark:text-slate-300 font-medium">Processing request...</p>
+            </div>
+
+            <!-- OVERVIEW TAB -->
+            <div id="tab-overview" class="tab-content block animate-fade-in">
+                
+                <!-- KPI Grid -->
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8" id="kpi-container">
+                    <!-- Cards injected here -->
+                </div>
+                
+                <!-- Charts Grid -->
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-6" id="charts-container">
+                    <!-- Charts injected here -->
+                </div>
+            </div>
+
+            <!-- INSIGHTS TAB -->
+            <div id="tab-insights" class="tab-content hidden animate-fade-in">
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                    <div class="lg:col-span-2 space-y-6">
+                        <div class="glass-card rounded-xl p-6 border border-slate-200 dark:border-slate-800">
+                            <h3 class="text-lg font-bold mb-3 flex items-center gap-2"><i class="fas fa-file-alt text-brand-500"></i> Executive Summary</h3>
+                            <p id="executive-summary" class="text-slate-600 dark:text-slate-400 leading-relaxed text-sm"></p>
+                        </div>
+                        
+                        <div class="glass-card rounded-xl p-6 border border-slate-200 dark:border-slate-800">
+                            <h3 class="text-lg font-bold mb-4 flex items-center gap-2"><i class="fas fa-search-plus text-brand-500"></i> Key Discoveries</h3>
+                            <div id="insights-container" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                <!-- Insight cards injected here -->
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="space-y-6">
+                        <div class="glass-card rounded-xl p-6 border border-slate-200 dark:border-slate-800 bg-brand-50 dark:bg-brand-900/10 border-brand-100 dark:border-brand-800/30">
+                            <h3 class="text-lg font-bold mb-4 text-brand-900 dark:text-brand-100"><i class="fas fa-bullseye text-brand-500"></i> Recommendations</h3>
+                            <ul id="recommendations-list" class="space-y-3 text-sm text-brand-800 dark:text-brand-200">
+                                <!-- Recs injected here -->
+                            </ul>
+                        </div>
+                        
+                        <div class="glass-card rounded-xl p-6 border border-slate-200 dark:border-slate-800">
+                            <h3 class="text-lg font-bold mb-4"><i class="fas fa-broom text-slate-500"></i> Data Cleaning Report</h3>
+                            <ul id="cleaning-report-list" class="space-y-2 text-sm text-slate-600 dark:text-slate-400">
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- DATA TABLE TAB -->
+            <div id="tab-data-table" class="tab-content hidden animate-fade-in h-full flex flex-col">
+                <div class="glass-card rounded-xl border border-slate-200 dark:border-slate-800 flex-1 flex flex-col overflow-hidden">
+                    <div class="p-4 border-b border-slate-200 dark:border-slate-800 flex justify-between items-center bg-slate-50/50 dark:bg-slate-800/50">
+                        <h3 class="font-bold text-lg"><i class="fas fa-table text-slate-400 mr-2"></i> Dataset Explorer</h3>
+                        <div class="text-sm text-slate-500">Showing sample data. Export to view all.</div>
+                    </div>
+                    <div class="flex-1 overflow-auto p-0 hide-scrollbar relative">
+                        <table class="w-full text-sm text-left whitespace-nowrap" id="data-table-el">
+                            <thead class="text-xs text-slate-700 uppercase bg-slate-100 dark:bg-slate-800 dark:text-slate-300 sticky top-0 z-10" id="data-table-head">
+                            </thead>
+                            <tbody id="data-table-body" class="divide-y divide-slate-200 dark:divide-slate-700/50">
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ASK AI TAB -->
+            <div id="tab-ask-ai" class="tab-content hidden animate-fade-in h-full flex flex-col">
+                <div class="glass-card rounded-xl border border-slate-200 dark:border-slate-800 flex-1 flex flex-col overflow-hidden relative max-w-4xl mx-auto w-full">
+                    
+                    <div class="p-4 border-b border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-800/50">
+                        <h3 class="font-bold text-lg"><i class="fas fa-robot text-brand-500 mr-2"></i> NeuralInsight Concierge</h3>
+                        <p class="text-xs text-slate-500 mt-1">Ask natural language questions about your dataset. AI uses metadata to answer.</p>
+                    </div>
+
+                    <div class="flex-1 overflow-y-auto p-6 space-y-6" id="chat-history">
+                        <!-- Messages -->
+                        <div class="flex gap-4 max-w-[80%]">
+                            <div class="w-8 h-8 rounded-full bg-brand-100 dark:bg-brand-900/50 flex-shrink-0 flex items-center justify-center text-brand-600 dark:text-brand-400">
+                                <i class="fas fa-robot text-sm"></i>
+                            </div>
+                            <div class="bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-2xl rounded-tl-none px-4 py-3 text-sm shadow-sm">
+                                Hello! I've analyzed your dataset. What would you like to know?
+                                <div class="mt-3 flex flex-wrap gap-2" id="suggested-questions">
+                                    <!-- chips injected here -->
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="p-4 border-t border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900">
+                        <div class="flex items-center gap-2">
+                            <input type="text" id="chat-input" class="flex-1 bg-slate-100 dark:bg-slate-800 border-none rounded-xl px-4 py-3 text-sm focus:ring-2 focus:ring-brand-500 outline-none" placeholder="E.g. What is the total revenue by region?">
+                            <button onclick="sendChatMessage()" class="w-12 h-12 bg-brand-600 text-white rounded-xl hover:bg-brand-700 transition flex items-center justify-center shadow-sm shrink-0">
+                                <i class="fas fa-paper-plane"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </main>
+
+    <!-- Toasts container -->
+    <div id="toast-container" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2"></div>
+    
+    <!-- Hidden chart container for PDF generation -->
+    <div id="hidden-charts-for-pdf" class="hidden"></div>
+
+    <script src="/static/js/theme.js"></script>
+    <script src="/static/js/dashboard.js"></script>
+</body>
+</html>

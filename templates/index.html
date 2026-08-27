@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NeuralInsight - Enterprise AI Analytics</title>
+    <!-- Tailwind via CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        brand: { 50: '#eff6ff', 100: '#dbeafe', 500: '#3b82f6', 600: '#2563eb', 900: '#1e3a8a' },
+                    }
+                }
+            }
+        }
+    </script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/static/css/main.css">
+    <!-- FontAwesome for icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body class="bg-slate-50 dark:bg-slate-900 text-slate-900 dark:text-slate-100 font-sans antialiased transition-colors duration-300">
+    
+    <!-- Navbar -->
+    <nav class="fixed w-full z-50 glass-nav border-b border-white/20 dark:border-slate-800/50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between h-16 items-center">
+                <div class="flex-shrink-0 flex items-center gap-2">
+                    <div class="w-8 h-8 rounded-lg bg-gradient-to-br from-blue-500 to-indigo-600 flex items-center justify-center text-white font-bold text-xl">N</div>
+                    <span class="font-bold text-xl tracking-tight">NeuralInsight</span>
+                </div>
+                <div class="hidden md:flex space-x-8 items-center">
+                    <a href="#features" class="text-sm font-medium text-slate-600 hover:text-brand-600 dark:text-slate-300 dark:hover:text-white transition">Features</a>
+                    <a href="#upload" class="text-sm font-medium text-slate-600 hover:text-brand-600 dark:text-slate-300 dark:hover:text-white transition">Get Started</a>
+                    <button onclick="toggleTheme()" class="p-2 rounded-full hover:bg-slate-200 dark:hover:bg-slate-800 transition">
+                        <i class="fas fa-moon dark:hidden"></i>
+                        <i class="fas fa-sun hidden dark:block text-yellow-400"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <main class="relative pt-32 pb-16 overflow-hidden">
+        <div class="absolute inset-0 bg-[url('/static/img/grid.svg')] bg-center [mask-image:linear-gradient(180deg,white,rgba(255,255,255,0))] dark:[mask-image:linear-gradient(180deg,rgba(255,255,255,0.1),rgba(255,255,255,0))]"></div>
+        
+        <div class="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+            <h1 class="text-5xl md:text-7xl font-extrabold tracking-tight mb-6 fade-in-up">
+                Transform Raw Data into <br class="hidden md:block" />
+                <span class="text-transparent bg-clip-text bg-gradient-to-r from-blue-600 to-indigo-600 dark:from-blue-400 dark:to-indigo-400">Strategic Intelligence</span>
+            </h1>
+            <p class="mt-4 max-w-2xl text-lg md:text-xl text-slate-600 dark:text-slate-400 mx-auto mb-10 fade-in-up delay-100">
+                Enterprise-grade automated data profiling, AI insights, and dynamic dashboard generation. Upload your dataset to begin.
+            </p>
+            
+            <!-- Upload Zone -->
+            <div id="upload" class="max-w-3xl mx-auto fade-in-up delay-200">
+                <div id="drop-zone" class="glass-card rounded-2xl p-10 border border-slate-200 dark:border-slate-700/50 cursor-pointer hover:border-brand-500 transition-all duration-300 group">
+                    <div class="w-16 h-16 mx-auto bg-blue-50 dark:bg-blue-900/30 rounded-full flex items-center justify-center mb-4 group-hover:scale-110 transition-transform">
+                        <i class="fas fa-cloud-upload-alt text-2xl text-blue-600 dark:text-blue-400"></i>
+                    </div>
+                    <h3 class="text-xl font-bold mb-2">Drag & Drop your Dataset</h3>
+                    <p class="text-sm text-slate-500 dark:text-slate-400 mb-6">Supports CSV, XLSX, XLS up to 50MB</p>
+                    <input type="file" id="file-input" accept=".csv, .xlsx, .xls" class="hidden">
+                    <button class="bg-slate-900 dark:bg-white text-white dark:text-slate-900 px-6 py-2.5 rounded-lg font-medium hover:bg-slate-800 dark:hover:bg-slate-100 transition shadow-lg">Browse Files</button>
+                </div>
+
+                <!-- Progress State -->
+                <div id="upload-progress" class="hidden mt-8 glass-card rounded-2xl p-6 border border-slate-200 dark:border-slate-700/50 text-left">
+                    <div class="flex justify-between items-center mb-2">
+                        <span id="upload-filename" class="font-semibold text-sm truncate max-w-[70%]">dataset.csv</span>
+                        <span id="upload-pct" class="text-sm text-brand-600 font-bold">0%</span>
+                    </div>
+                    <div class="w-full bg-slate-200 dark:bg-slate-700 rounded-full h-2.5 mb-6 overflow-hidden">
+                        <div id="progress-bar-fill" class="bg-gradient-to-r from-blue-500 to-indigo-600 h-2.5 rounded-full transition-all duration-300" style="width: 0%"></div>
+                    </div>
+                    
+                    <div class="grid grid-cols-2 md:grid-cols-4 gap-4 text-xs font-medium">
+                        <div id="step-1" class="flex items-center gap-2 text-slate-400"><i class="fas fa-circle-notch"></i> Uploading</div>
+                        <div id="step-2" class="flex items-center gap-2 text-slate-400"><i class="fas fa-circle-notch"></i> Cleaning Data</div>
+                        <div id="step-3" class="flex items-center gap-2 text-slate-400"><i class="fas fa-circle-notch"></i> Generating Insights</div>
+                        <div id="step-4" class="flex items-center gap-2 text-slate-400"><i class="fas fa-circle-notch"></i> Building Dashboard</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Features -->
+    <section id="features" class="py-20 bg-white dark:bg-slate-800/50 border-t border-slate-200 dark:border-slate-700/50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-16">
+                <h2 class="text-3xl font-bold tracking-tight">Enterprise Capabilities</h2>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                <div class="p-6 rounded-2xl bg-slate-50 dark:bg-slate-800 border border-slate-100 dark:border-slate-700">
+                    <div class="w-12 h-12 bg-blue-100 dark:bg-blue-900/30 rounded-lg flex items-center justify-center text-blue-600 dark:text-blue-400 mb-4 text-xl"><i class="fas fa-magic"></i></div>
+                    <h3 class="font-bold text-lg mb-2">Automated Data Cleaning</h3>
+                    <p class="text-slate-600 dark:text-slate-400 text-sm">Handles missing values, duplicates, and type inferences dynamically across 100k+ rows instantly.</p>
+                </div>
+                <div class="p-6 rounded-2xl bg-slate-50 dark:bg-slate-800 border border-slate-100 dark:border-slate-700">
+                    <div class="w-12 h-12 bg-indigo-100 dark:bg-indigo-900/30 rounded-lg flex items-center justify-center text-indigo-600 dark:text-indigo-400 mb-4 text-xl"><i class="fas fa-chart-pie"></i></div>
+                    <h3 class="font-bold text-lg mb-2">Intelligent Charting</h3>
+                    <p class="text-slate-600 dark:text-slate-400 text-sm">Automatically selects the optimal visual representation from 16 different chart configurations.</p>
+                </div>
+                <div class="p-6 rounded-2xl bg-slate-50 dark:bg-slate-800 border border-slate-100 dark:border-slate-700">
+                    <div class="w-12 h-12 bg-emerald-100 dark:bg-emerald-900/30 rounded-lg flex items-center justify-center text-emerald-600 dark:text-emerald-400 mb-4 text-xl"><i class="fas fa-robot"></i></div>
+                    <h3 class="font-bold text-lg mb-2">AI Data Concierge</h3>
+                    <p class="text-slate-600 dark:text-slate-400 text-sm">Converse with your dataset to extract grounded insights, trends, and business recommendations.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Toasts container -->
+    <div id="toast-container" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2"></div>
+
+    <script src="/static/js/theme.js"></script>
+    <script src="/static/js/upload.js"></script>
+</body>
+</html>
